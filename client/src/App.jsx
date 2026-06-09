@@ -5,6 +5,7 @@ import { SettingsProvider } from './context/SettingsContext'
 import { CartProvider } from './context/CartContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { ToastProvider } from './components/shared/Toast'
+import AppHeader from './components/shared/AppHeader'
 import BottomNav from './components/shared/BottomNav'
 import LoginPage from './pages/LoginPage'
 import POSPage from './pages/POSPage'
@@ -25,7 +26,8 @@ function ProtectedRoute({ children, adminOnly = false }) {
 function AppLayout({ children }) {
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <main className="flex-1 pb-[60px]">
+      <AppHeader />
+      <main className="flex-1 overflow-hidden">
         {children}
       </main>
       <BottomNav />
