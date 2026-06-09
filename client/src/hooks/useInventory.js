@@ -9,7 +9,7 @@ export function useInventory() {
   const fetchInventory = useCallback(async () => {
     setLoading(true)
     try {
-      const data = await api.get('/api/inventory')
+      const data = await api.getInventory()
       setItems(data)
     } catch (err) {
       console.error('Failed to fetch inventory:', err)
@@ -19,30 +19,30 @@ export function useInventory() {
   }, [])
 
   const createItem = useCallback(async (item) => {
-    const data = await api.post('/api/inventory', item)
+    const data = await api.createInventoryItem(item)
     setItems(prev => [...prev, data])
     return data
   }, [])
 
   const updateItem = useCallback(async (id, item) => {
-    const data = await api.put(`/api/inventory/${id}`, item)
+    const data = await api.updateInventoryItem(id, item)
     setItems(prev => prev.map(i => i.id === id ? data : i))
     return data
   }, [])
 
   const deleteItem = useCallback(async (id) => {
-    await api.delete(`/api/inventory/${id}`)
+    await api.deleteInventoryItem(id)
     setItems(prev => prev.filter(i => i.id !== id))
   }, [])
 
   const updateStock = useCallback(async (id, stockData) => {
-    const data = await api.post(`/api/inventory/${id}/stock`, stockData)
+    const data = await api.updateStock(id, stockData)
     setItems(prev => prev.map(i => i.id === id ? data : i))
     return data
   }, [])
 
   const fetchLogs = useCallback(async () => {
-    const data = await api.get('/api/inventory/logs')
+    const data = await api.getInventoryLogs()
     setLogs(data)
   }, [])
 

@@ -9,7 +9,7 @@ export function useStaff() {
   const fetchStaff = useCallback(async () => {
     setLoading(true)
     try {
-      const data = await api.get('/api/staff')
+      const data = await api.getStaff()
       setStaff(data)
     } catch (err) {
       console.error('Failed to fetch staff:', err)
@@ -19,24 +19,24 @@ export function useStaff() {
   }, [])
 
   const createStaff = useCallback(async (member) => {
-    const data = await api.post('/api/staff', member)
+    const data = await api.createStaff(member)
     setStaff(prev => [...prev, data])
     return data
   }, [])
 
   const updateStaff = useCallback(async (id, member) => {
-    const data = await api.put(`/api/staff/${id}`, member)
+    const data = await api.updateStaff(id, member)
     setStaff(prev => prev.map(s => s.id === id ? data : s))
     return data
   }, [])
 
   const deleteStaff = useCallback(async (id) => {
-    await api.delete(`/api/staff/${id}`)
+    await api.deleteStaff(id)
     setStaff(prev => prev.filter(s => s.id !== id))
   }, [])
 
   const fetchActivity = useCallback(async (limit = 50) => {
-    const data = await api.get(`/api/staff/activity?limit=${limit}`)
+    const data = await api.getActivity(limit)
     setActivity(data)
   }, [])
 

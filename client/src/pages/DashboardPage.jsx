@@ -16,8 +16,8 @@ export default function DashboardPage() {
     setError(null)
     try {
       const [sum, top] = await Promise.all([
-        api.get('/api/dashboard/summary'),
-        api.get('/api/dashboard/top-items'),
+        api.getDashboardSummary(),
+        api.getTopItems(),
       ])
       setSummary(sum)
       setTopItems(top)

@@ -10,7 +10,7 @@ export function AuthProvider({ children }) {
   })
 
   const login = useCallback(async (passcode) => {
-    const { user } = await api.post('/api/auth/login', { passcode })
+    const { user } = await api.login(passcode)
     setUser(user)
     localStorage.setItem('flowpos_user', JSON.stringify(user))
     return user
@@ -18,7 +18,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     if (user) {
-      await api.post('/api/auth/logout', { userName: user.name, userRole: user.role })
+      await api.logout(user.name, user.role)
     }
     setUser(null)
     localStorage.removeItem('flowpos_user')

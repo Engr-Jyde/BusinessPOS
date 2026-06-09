@@ -8,7 +8,7 @@ export function useMenu() {
   const fetchMenu = useCallback(async () => {
     setLoading(true)
     try {
-      const data = await api.get('/api/menu')
+      const data = await api.getMenu()
       setMenuItems(data)
     } catch (err) {
       console.error('Failed to fetch menu:', err)
@@ -18,19 +18,19 @@ export function useMenu() {
   }, [])
 
   const createMenuItem = useCallback(async (item) => {
-    const data = await api.post('/api/menu', item)
+    const data = await api.createMenuItem(item)
     setMenuItems(prev => [...prev, data])
     return data
   }, [])
 
   const updateMenuItem = useCallback(async (id, item) => {
-    const data = await api.put(`/api/menu/${id}`, item)
+    const data = await api.updateMenuItem(id, item)
     setMenuItems(prev => prev.map(i => i.id === id ? data : i))
     return data
   }, [])
 
   const deleteMenuItem = useCallback(async (id) => {
-    await api.delete(`/api/menu/${id}`)
+    await api.deleteMenuItem(id)
     setMenuItems(prev => prev.filter(i => i.id !== id))
   }, [])
 

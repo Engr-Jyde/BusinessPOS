@@ -11,7 +11,7 @@ export function SettingsProvider({ children }) {
 
   const fetchSettings = useCallback(async () => {
     try {
-      const data = await api.get('/api/settings')
+      const data = await api.getSettings()
       setSettings(data)
       applyTheme(data)
       if (data.theme_font_family) loadFont(data.theme_font_family)
@@ -27,7 +27,7 @@ export function SettingsProvider({ children }) {
   }, [fetchSettings])
 
   const updateSettings = useCallback(async (newSettings) => {
-    await api.put('/api/settings', newSettings)
+    await api.updateSettings(newSettings)
     const merged = { ...settings, ...newSettings }
     setSettings(merged)
     applyTheme(merged)
