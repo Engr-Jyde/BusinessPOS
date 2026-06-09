@@ -4,12 +4,19 @@ import { useOrders } from '../../hooks/useOrders'
 import { AuthContext } from '../../context/AuthContext'
 import { useSettings } from '../../hooks/useSettings'
 import { formatCurrency } from '../../lib/utils'
-import { CreditCard, Banknote, Smartphone } from 'lucide-react'
 
 const paymentMethods = [
-  { id: 'cash', label: 'Cash', icon: Banknote },
-  { id: 'gcash', label: 'GCash', icon: Smartphone },
-  { id: 'maya', label: 'Maya', icon: CreditCard },
+  { id: 'cash', emoji: '💵', label: 'Cash' },
+  { id: 'gcash', emoji: '📱', label: 'GCash' },
+  { id: 'maya', emoji: '📱', label: 'Maya' },
+]
+
+const quickAmountButtons = [
+  { label: 'Exact', getValue: (t) => t },
+  { label: '₱100', getValue: () => 100 },
+  { label: '₱200', getValue: () => 200 },
+  { label: '₱500', getValue: () => 500 },
+  { label: '₱1000', getValue: () => 1000 },
 ]
 
 export default function PaymentScreen({ onComplete, onBack }) {
@@ -17,18 +24,15 @@ export default function PaymentScreen({ onComplete, onBack }) {
   const { createOrder } = useOrders()
   const { user } = useContext(AuthContext)
   const { getSetting } = useSettings()
-  const [method, setMethod] = useState('cash')
+  const [method, setMethod] = useState(null)
   const [amountTendered, setAmountTendered] = useState('')
   const [processing, setProcessing] = useState(false)
 
-  const isVatRegistered = getSetting('vat_registered') === 'true'
-  const vatAmount = isVatRegistered ? total * 0.12 : 0
+  const isVat = getSetting('vat_registered') === 'true'
+  const vatAmount = isVat ? total * 0.12 : 0
   const grandTotal = total + vatAmount
-
   const change = method === 'cash' ? Math.max(0, (parseFloat(amountTendered) || 0) - grandTotal) : 0
-  const canPay = method !== 'cash' || (parseFloat(amountTendered) || 0) >= grandTotal
-
-  const quickAmounts = [grandTotal, Math.ceil(grandTotal / 50) * 50, Math.ceil(grandTotal / 100) * 100, Math.ceil(grandTotal / 500) * 500].filter((v, i, a) => a.indexOf(v) === i && v >= grandTotal)
+  const canPay = method && (method !== 'cash' || (parseFloat(amountTendered) || 0) >= grandTotal)
 
   const handlePay = async () => {
     if (!canPay || processing) return
@@ -60,99 +64,96 @@ export default function PaymentScreen({ onComplete, onBack }) {
       const order = await createOrder(orderData)
       onComplete(order)
     } catch (err) {
-      alert('Failed to create order: ' + err.message)
+      alert('Failed: ' + err.message)
     } finally {
       setProcessing(false)
     }
   }
 
   return (
-    <div className="flex flex-col h-full p-4">
-      <div className="flex items-center justify-between mb-4">
-        <button onClick={onBack} className="text-sm text-muted-foreground hover:text-foreground">← Back</button>
-        <h2 className="text-lg font-semibold">Payment</h2>
-        <div />
+    <div className="flex flex-col h-[calc(100vh-60px)] bg-background">
+      {/* Header */}
+      <div className="flex items-center px-4 py-3 border-b border-border">
+        <button onClick={onBack} className="text-sm text-muted-foreground min-h-[44px] flex items-center">← Back</button>
       </div>
 
-      <div className="flex-1 space-y-4 overflow-y-auto">
-        <div className="bg-muted/50 rounded-lg p-4">
-          <div className="flex justify-between text-sm mb-1">
-            <span>Subtotal ({items.length} items)</span>
-            <span>{formatCurrency(subtotal)}</span>
-          </div>
-          {discountAmount > 0 && (
-            <div className="flex justify-between text-sm text-green-600 mb-1">
-              <span>Discount</span>
-              <span>-{formatCurrency(discountAmount)}</span>
-            </div>
-          )}
-          {vatAmount > 0 && (
-            <div className="flex justify-between text-sm mb-1">
-              <span>VAT (12%)</span>
-              <span>{formatCurrency(vatAmount)}</span>
-            </div>
-          )}
-          <div className="flex justify-between text-lg font-bold border-t pt-2 mt-2">
-            <span>Total</span>
-            <span>{formatCurrency(grandTotal)}</span>
-          </div>
+      <div className="flex-1 overflow-y-auto p-4 space-y-5">
+        {/* Total */}
+        <div className="text-center py-4">
+          <p className="text-sm text-muted-foreground mb-1">Total Amount</p>
+          <p className="text-4xl font-bold text-primary">{formatCurrency(grandTotal)}</p>
         </div>
 
+        {/* Payment methods */}
         <div>
-          <label className="text-sm font-medium mb-2 block">Payment Method</label>
-          <div className="grid grid-cols-3 gap-2">
-            {paymentMethods.map(({ id, label, icon: Icon }) => (
+          <p className="text-sm font-medium mb-2">Payment Method</p>
+          <div className="grid grid-cols-3 gap-3">
+            {paymentMethods.map(({ id, emoji, label }) => (
               <button
                 key={id}
                 onClick={() => setMethod(id)}
-                className={`flex flex-col items-center gap-1 p-3 rounded-lg border transition-all ${
-                  method === id ? 'border-primary bg-primary/10 text-primary' : 'border-border hover:border-primary/30'
+                className={`flex flex-col items-center gap-1.5 p-4 rounded-lg border-2 transition-all min-h-[44px] ${
+                  method === id ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/30'
                 }`}
               >
-                <Icon className="w-5 h-5" />
+                <span className="text-xl">{emoji}</span>
                 <span className="text-xs font-medium">{label}</span>
               </button>
             ))}
           </div>
         </div>
 
+        {/* Cash input */}
         {method === 'cash' && (
-          <div>
-            <label className="text-sm font-medium mb-2 block">Amount Tendered</label>
+          <div className="space-y-3">
+            <p className="text-sm font-medium">Amount Received</p>
             <input
               type="number"
               value={amountTendered}
               onChange={e => setAmountTendered(e.target.value)}
-              className="w-full p-3 border border-border rounded-lg text-lg font-mono bg-background"
-              placeholder="0.00"
+              className="w-full p-4 border border-border rounded-lg text-2xl font-mono bg-background text-center min-h-[56px]"
+              placeholder="₱0.00"
             />
-            <div className="flex gap-2 mt-2 flex-wrap">
-              {quickAmounts.map(amt => (
+            <div className="flex gap-2 flex-wrap">
+              {quickAmountButtons.map(({ label, getValue }) => (
                 <button
-                  key={amt}
-                  onClick={() => setAmountTendered(String(amt))}
-                  className="px-3 py-1.5 text-xs border border-border rounded-md hover:bg-muted"
+                  key={label}
+                  onClick={() => setAmountTendered(String(getValue(grandTotal)))}
+                  className="px-3 py-2 text-xs border border-border rounded-lg hover:bg-muted min-h-[44px] active:scale-[0.98] transition-all"
                 >
-                  {formatCurrency(amt)}
+                  {label}
                 </button>
               ))}
             </div>
             {parseFloat(amountTendered) >= grandTotal && (
-              <p className="text-sm mt-2 text-green-600 font-medium">
+              <p className="text-center text-lg font-bold text-green-600">
                 Change: {formatCurrency(change)}
               </p>
             )}
           </div>
         )}
+
+        {/* Digital payment */}
+        {(method === 'gcash' || method === 'maya') && (
+          <div className="text-center py-6 bg-muted/50 rounded-lg">
+            <p className="text-sm text-muted-foreground">QR Code / Payment Reference</p>
+            <div className="w-32 h-32 bg-border rounded-lg mx-auto mt-3 flex items-center justify-center">
+              <span className="text-xs text-muted-foreground">QR Placeholder</span>
+            </div>
+          </div>
+        )}
       </div>
 
-      <button
-        onClick={handlePay}
-        disabled={!canPay || processing}
-        className="mt-4 w-full py-3 bg-primary text-primary-foreground rounded-lg font-medium text-sm hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        {processing ? 'Processing...' : `Pay ${formatCurrency(grandTotal)}`}
-      </button>
+      {/* Confirm button */}
+      <div className="p-4 border-t border-border">
+        <button
+          onClick={handlePay}
+          disabled={!canPay || processing}
+          className="w-full py-3.5 bg-primary text-primary-foreground rounded-lg font-medium text-sm min-h-[44px] disabled:opacity-40 active:scale-[0.98] transition-all"
+        >
+          {processing ? 'Processing...' : method === 'cash' ? `Confirm · ${formatCurrency(grandTotal)}` : 'Mark as Paid'}
+        </button>
+      </div>
     </div>
   )
 }

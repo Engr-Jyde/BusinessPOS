@@ -1,39 +1,29 @@
 import { useCart } from '../../hooks/useCart'
-import { Clock, Play, X } from 'lucide-react'
-import { formatCurrency } from '../../lib/utils'
+import { Play, X } from 'lucide-react'
 
 export default function OrderHoldTabs() {
   const { heldOrders, holdOrder, resumeOrder, removeHeldOrder, items } = useCart()
 
+  if (heldOrders.length === 0) return null
+
   return (
-    <div className="border-t border-border p-3">
-      <div className="flex items-center justify-between mb-2">
-        <h4 className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-          <Clock className="w-3 h-3" /> Held Orders ({heldOrders.length})
-        </h4>
-        {items.length > 0 && (
-          <button onClick={holdOrder} className="text-xs text-primary hover:underline">Hold Current</button>
-        )}
-      </div>
-      {heldOrders.length > 0 && (
-        <div className="space-y-1.5 max-h-32 overflow-y-auto">
-          {heldOrders.map(order => (
-            <div key={order.id} className="flex items-center justify-between bg-muted/50 rounded p-2 text-xs">
-              <div>
-                <span className="font-medium">{order.customerName || order.orderType || 'Order'}</span>
-                <span className="text-muted-foreground ml-2">{order.items.length} items</span>
-              </div>
-              <div className="flex gap-1">
-                <button onClick={() => resumeOrder(order.id)} className="p-1 hover:bg-background rounded" title="Resume">
-                  <Play className="w-3 h-3 text-green-600" />
-                </button>
-                <button onClick={() => removeHeldOrder(order.id)} className="p-1 hover:bg-background rounded" title="Delete">
-                  <X className="w-3 h-3 text-destructive" />
-                </button>
-              </div>
-            </div>
-          ))}
+    <div className="flex gap-2 px-3 py-2 border-b border-border overflow-x-auto bg-card">
+      {heldOrders.map(order => (
+        <div key={order.id} className="flex items-center gap-1 px-3 py-1.5 bg-muted rounded-lg text-xs shrink-0">
+          <button onClick={() => resumeOrder(order.id)} className="flex items-center gap-1 min-h-[32px]">
+            <Play className="w-3 h-3 text-green-600" />
+            <span className="font-medium">{order.customerName || order.orderType || 'Held'}</span>
+            <span className="text-muted-foreground">({order.items.length})</span>
+          </button>
+          <button onClick={() => removeHeldOrder(order.id)} className="p-0.5 hover:bg-destructive/10 rounded ml-1">
+            <X className="w-3 h-3 text-destructive" />
+          </button>
         </div>
+      ))}
+      {items.length > 0 && (
+        <button onClick={holdOrder} className="px-3 py-1.5 border border-dashed border-border rounded-lg text-xs text-muted-foreground hover:bg-muted min-h-[32px] shrink-0">
+          + Hold current
+        </button>
       )}
     </div>
   )
